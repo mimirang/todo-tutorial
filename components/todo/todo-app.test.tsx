@@ -8,6 +8,19 @@ function getInput() {
   return screen.getByRole("textbox", { name: "새 할 일" })
 }
 
+function seedTodos(items: { text: string; completed: boolean }[]) {
+  window.localStorage.setItem(
+    "todos",
+    JSON.stringify(
+      items.map((item, i) => ({
+        id: `seed-${i}`,
+        priority: "medium",
+        ...item,
+      }))
+    )
+  )
+}
+
 describe("TodoApp", () => {
   beforeEach(() => {
     window.localStorage.clear()
@@ -96,5 +109,117 @@ describe("TodoApp", () => {
     render(<TodoApp />)
 
     expect(await screen.findByText("장보기")).toBeInTheDocument()
+  })
+})
+
+describe("Todo 필터링", () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+  })
+
+  it("필터 버튼(전체/진행중/완료)이 보이고 기본값 '전체'에서는 모든 항목이 표시된다", () => {
+    seedTodos([
+      { text: "활성1", completed: false },
+      { text: "활성2", completed: false },
+      { text: "활성3", completed: false },
+      { text: "완료1", completed: true },
+      { text: "완료2", completed: true },
+    ])
+    render(<TodoApp />)
+
+    expect(screen.getByRole("button", { name: "전체" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "진행중" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "완료" })).toBeInTheDocument()
+    expect(screen.getAllByRole("listitem")).toHaveLength(5)
+  })
+
+  it("'진행중' 필터 선택 시 미완료 항목만 표시된다", async () => {
+    const user = userEvent.setup()
+    seedTodos([
+      { text: "활성1", completed: false },
+      { text: "활성2", completed: false },
+      { text: "활성3", completed: false },
+      { text: "완료1", completed: true },
+      { text: "완료2", completed: true },
+    ])
+    render(<TodoApp />)
+
+    await user.click(screen.getByRole("button", { name: "진행중" }))
+
+    expect(screen.getAllByRole("listitem")).toHaveLength(3)
+    expect(screen.getByText("활성1")).toBeInTheDocument()
+    expect(screen.getByText("활성2")).toBeInTheDocument()
+    expect(screen.getByText("활성3")).toBeInTheDocument()
+    expect(screen.queryByText("완료1")).not.toBeInTheDocument()
+    expect(screen.queryByText("완료2")).not.toBeInTheDocument()
+  })
+
+  it("'완료' 필터 선택 시 완료 항목만 표시된다", async () => {
+    const user = userEvent.setup()
+    seedTodos([
+      { text: "활성1", completed: false },
+      { text: "활성2", completed: false },
+      { text: "활성3", completed: false },
+      { text: "완료1", completed: true },
+      { text: "완료2", completed: true },
+    ])
+    render(<TodoApp />)
+
+    await user.click(screen.getByRole("button", { name: "완료" }))
+
+    expect(screen.getAllByRole("listitem")).toHaveLength(2)
+    expect(screen.getByText("완료1")).toBeInTheDocument()
+    expect(screen.getByText("완료2")).toBeInTheDocument()
+    expect(screen.queryByText("활성1")).not.toBeInTheDocument()
+    expect(screen.queryByText("활성2")).not.toBeInTheDocument()
+    expect(screen.queryByText("활성3")).not.toBeInTheDocument()
+  })
+
+  it("Todo가 0개일 때 '진행중' 필터를 선택하면 빈 목록 메시지가 표시된다", async () => {
+    const user = userEvent.setup()
+    render(<TodoApp />)
+
+    await user.click(screen.getByRole("button", { name: "진행중" }))
+
+    expect(screen.getByText("할 일이 없습니다. 위에서 새 할 일을 추가해보세요.")).toBeInTheDocument()
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0)
+  })
+
+  it("'완료' 필터 선택 중 항목을 미완료로 변경하면 목록에서 사라진다", async () => {
+    const user = userEvent.setup()
+    seedTodos([
+      { text: "완료된 할 일", completed: true },
+      { text: "활성 할 일", completed: false },
+    ])
+    render(<TodoApp />)
+
+    await user.click(screen.getByRole("button", { name: "완료" }))
+    expect(screen.getByText("완료된 할 일")).toBeInTheDocument()
+
+    const item = screen.getByText("완료된 할 일").closest("li")
+    expect(item).not.toBeNull()
+    await user.click(within(item as HTMLElement).getByRole("checkbox"))
+
+    expect(screen.queryByText("완료된 할 일")).not.toBeInTheDocument()
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0)
+  })
+
+  it("현재 선택된 필터 버튼이 시각적으로 구분된다(aria-pressed)", async () => {
+    const user = userEvent.setup()
+    render(<TodoApp />)
+
+    const allButton = screen.getByRole("button", { name: "전체" })
+    const activeButton = screen.getByRole("button", { name: "진행중" })
+    const completedButton = screen.getByRole("button", { name: "완료" })
+
+    expect(allButton).toHaveAttribute("aria-pressed", "true")
+    expect(activeButton).toHaveAttribute("aria-pressed", "false")
+    expect(completedButton).toHaveAttribute("aria-pressed", "false")
+
+    await user.click(activeButton)
+
+    expect(allButton).toHaveAttribute("aria-pressed", "false")
+    expect(activeButton).toHaveAttribute("aria-pressed", "true")
+    expect(completedButton).toHaveAttribute("aria-pressed", "false")
   })
 })

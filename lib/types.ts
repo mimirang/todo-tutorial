@@ -6,3 +6,5 @@ export type Todo = {
   completed: boolean
   priority: Priority
 }
+
+export type FilterStatus = "all" | "active" | "completed"
