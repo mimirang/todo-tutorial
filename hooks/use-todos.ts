@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import type { Todo } from "@/lib/types"
+import type { Priority, Todo } from "@/lib/types"
 
 const STORAGE_KEY = "todos"
 
@@ -23,7 +23,12 @@ function parseTodos(raw: string | null): Todo[] {
   if (!raw) return []
   try {
     const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? (parsed as Todo[]) : []
+    if (!Array.isArray(parsed)) return []
+    // 우선순위 도입 이전에 저장된 항목을 위한 기본값 보정
+    return (parsed as Todo[]).map((todo) => ({
+      ...todo,
+      priority: todo.priority ?? "medium",
+    }))
   } catch {
     return []
   }
@@ -46,13 +51,14 @@ export function useTodos() {
   }, [])
 
   const addTodo = React.useCallback(
-    (text: string) => {
+    (text: string, priority: Priority) => {
       const trimmed = text.trim()
       if (!trimmed) return
       const newTodo: Todo = {
         id: crypto.randomUUID(),
         text: trimmed,
         completed: false,
+        priority,
       }
       persist([newTodo, ...parseTodos(getSnapshot())])
     },

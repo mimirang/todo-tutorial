@@ -4,10 +4,22 @@ import * as React from "react"
 import { Trash2 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import type { Todo } from "@/lib/types"
+import type { Priority, Todo } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
+
+const PRIORITY_LABEL: Record<Priority, string> = {
+  high: "높음",
+  medium: "보통",
+  low: "낮음",
+}
+
+const PRIORITY_BADGE_CLASS: Record<Priority, string> = {
+  high: "bg-destructive/15 text-destructive",
+  medium: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+  low: "bg-muted text-muted-foreground",
+}
 
 type TodoItemProps = {
   todo: Todo
@@ -44,6 +56,15 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
           todo.completed ? "완료 취소" : `"${todo.text}" 완료로 표시`
         }
       />
+
+      <span
+        className={cn(
+          "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium",
+          PRIORITY_BADGE_CLASS[todo.priority]
+        )}
+      >
+        {PRIORITY_LABEL[todo.priority]}
+      </span>
 
       {isEditing ? (
         <Input

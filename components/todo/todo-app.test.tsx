@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
 import { TodoApp } from "@/components/todo/todo-app"
@@ -57,6 +57,30 @@ describe("TodoApp", () => {
 
     expect(screen.queryByText("장보기")).not.toBeInTheDocument()
     expect(screen.queryAllByRole("listitem")).toHaveLength(0)
+  })
+
+  it("6. 새 Todo 추가 시 기본 우선순위(보통)가 목록에 표시된다", async () => {
+    const user = userEvent.setup()
+    render(<TodoApp />)
+
+    await user.type(getInput(), "장보기{Enter}")
+
+    const item = screen.getByText("장보기").closest("li")
+    expect(item).not.toBeNull()
+    expect(within(item as HTMLElement).getByText("보통")).toBeInTheDocument()
+  })
+
+  it("7. 우선순위를 '높음'으로 선택해 추가하면 목록에 '높음'으로 표시된다", async () => {
+    const user = userEvent.setup()
+    render(<TodoApp />)
+
+    await user.click(screen.getByRole("combobox", { name: "우선순위" }))
+    await user.click(await screen.findByRole("option", { name: "높음" }))
+    await user.type(getInput(), "중요한 회의{Enter}")
+
+    const item = screen.getByText("중요한 회의").closest("li")
+    expect(item).not.toBeNull()
+    expect(within(item as HTMLElement).getByText("높음")).toBeInTheDocument()
   })
 
   it("5. 새로고침(리마운트) 후에도 목록이 유지된다", async () => {
