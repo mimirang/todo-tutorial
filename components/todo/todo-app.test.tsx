@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import { render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
 import { TodoApp } from "@/components/todo/todo-app"
@@ -221,5 +221,38 @@ describe("Todo 필터링", () => {
     expect(allButton).toHaveAttribute("aria-pressed", "false")
     expect(activeButton).toHaveAttribute("aria-pressed", "true")
     expect(completedButton).toHaveAttribute("aria-pressed", "false")
+  })
+})
+
+describe("Todo 마감일", () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+  })
+
+  it("마감일 없이 추가하면 정상 추가되고 마감일이 표시되지 않는다", async () => {
+    const user = userEvent.setup()
+    render(<TodoApp />)
+
+    await user.type(getInput(), "마감일 없는 할 일{Enter}")
+
+    const item = screen.getByText("마감일 없는 할 일").closest("li")
+    expect(item).not.toBeNull()
+    expect(
+      within(item as HTMLElement).queryByText(/\d{4}-\d{2}-\d{2}/)
+    ).not.toBeInTheDocument()
+  })
+
+  it("마감일을 지정해 추가하면 목록에 마감일이 표시된다", async () => {
+    const user = userEvent.setup()
+    render(<TodoApp />)
+
+    fireEvent.change(screen.getByLabelText("마감일"), {
+      target: { value: "2026-08-01" },
+    })
+    await user.type(getInput(), "마감일 있는 할 일{Enter}")
+
+    const item = screen.getByText("마감일 있는 할 일").closest("li")
+    expect(item).not.toBeNull()
+    expect(within(item as HTMLElement).getByText("2026-08-01")).toBeInTheDocument()
   })
 })

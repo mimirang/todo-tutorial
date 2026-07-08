@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import type { Priority } from "@/lib/types"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -19,16 +20,17 @@ const PRIORITY_OPTIONS: { value: Priority; label: string }[] = [
 ]
 
 type TodoInputProps = {
-  onAdd: (text: string, priority: Priority) => void
+  onAdd: (text: string, priority: Priority, dueDate?: string) => void
 }
 
 export function TodoInput({ onAdd }: TodoInputProps) {
   const [text, setText] = React.useState("")
   const [priority, setPriority] = React.useState<Priority>("medium")
+  const [dueDate, setDueDate] = React.useState("")
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    onAdd(text, priority)
+    onAdd(text, priority, dueDate || undefined)
     setText("")
   }
 
@@ -40,6 +42,13 @@ export function TodoInput({ onAdd }: TodoInputProps) {
         placeholder="할 일을 입력하고 Enter를 누르세요"
         aria-label="새 할 일"
         className="flex-1"
+      />
+      <Input
+        type="date"
+        value={dueDate}
+        onChange={(e) => setDueDate(e.target.value)}
+        aria-label="마감일"
+        className="w-40"
       />
       <Select
         value={priority}
@@ -56,6 +65,7 @@ export function TodoInput({ onAdd }: TodoInputProps) {
           ))}
         </SelectContent>
       </Select>
+      <Button type="submit">추가</Button>
     </form>
   )
 }

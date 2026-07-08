@@ -5,6 +5,7 @@ export type Todo = {
   text: string
   completed: boolean
   priority: Priority
+  dueDate?: string
 }
 
 export type FilterStatus = "all" | "active" | "completed"

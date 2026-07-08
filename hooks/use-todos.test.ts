@@ -60,3 +60,29 @@ describe("useTodos - 우선순위", () => {
     expect(result.current.todos[0].completed).toBe(true)
   })
 })
+
+describe("useTodos - 마감일", () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+  })
+
+  it("dueDate를 전달하면 그대로 저장된다", () => {
+    const { result } = renderHook(() => useTodos())
+
+    act(() => {
+      result.current.addTodo("할 일", "medium", "2026-08-01")
+    })
+
+    expect(result.current.todos[0].dueDate).toBe("2026-08-01")
+  })
+
+  it("dueDate를 전달하지 않으면 undefined로 저장된다", () => {
+    const { result } = renderHook(() => useTodos())
+
+    act(() => {
+      result.current.addTodo("할 일", "medium")
+    })
+
+    expect(result.current.todos[0].dueDate).toBeUndefined()
+  })
+})

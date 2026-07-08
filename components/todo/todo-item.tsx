@@ -90,6 +90,12 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
         </span>
       )}
 
+      {todo.dueDate && (
+        <span className="shrink-0 text-xs text-muted-foreground">
+          {todo.dueDate}
+        </span>
+      )}
+
       <Button
         type="button"
         variant="ghost"

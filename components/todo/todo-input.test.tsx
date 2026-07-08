@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
 import { TodoInput } from "@/components/todo/todo-input"
@@ -13,7 +13,7 @@ describe("TodoInput", () => {
     const input = screen.getByRole("textbox", { name: "새 할 일" })
     await user.type(input, "새로운 할 일{Enter}")
 
-    expect(onAdd).toHaveBeenCalledWith("새로운 할 일", "medium")
+    expect(onAdd).toHaveBeenCalledWith("새로운 할 일", "medium", undefined)
     expect(input).toHaveValue("")
   })
 
@@ -25,7 +25,7 @@ describe("TodoInput", () => {
     const input = screen.getByRole("textbox", { name: "새 할 일" })
     await user.type(input, "{Enter}")
 
-    expect(onAdd).toHaveBeenCalledWith("", "medium")
+    expect(onAdd).toHaveBeenCalledWith("", "medium", undefined)
   })
 
   it("우선순위를 '높음'으로 선택하면 해당 우선순위로 onAdd가 호출된다", async () => {
@@ -39,7 +39,7 @@ describe("TodoInput", () => {
     const input = screen.getByRole("textbox", { name: "새 할 일" })
     await user.type(input, "중요한 할 일{Enter}")
 
-    expect(onAdd).toHaveBeenCalledWith("중요한 할 일", "high")
+    expect(onAdd).toHaveBeenCalledWith("중요한 할 일", "high", undefined)
   })
 
   it("우선순위를 '낮음'으로 선택하면 해당 우선순위로 onAdd가 호출된다", async () => {
@@ -53,6 +53,35 @@ describe("TodoInput", () => {
     const input = screen.getByRole("textbox", { name: "새 할 일" })
     await user.type(input, "여유로운 할 일{Enter}")
 
-    expect(onAdd).toHaveBeenCalledWith("여유로운 할 일", "low")
+    expect(onAdd).toHaveBeenCalledWith("여유로운 할 일", "low", undefined)
+  })
+
+  it("마감일을 입력하면 onAdd에 마감일이 함께 전달된다", async () => {
+    const user = userEvent.setup()
+    const onAdd = vi.fn()
+    render(<TodoInput onAdd={onAdd} />)
+
+    fireEvent.change(screen.getByLabelText("마감일"), {
+      target: { value: "2026-08-01" },
+    })
+    const input = screen.getByRole("textbox", { name: "새 할 일" })
+    await user.type(input, "마감일 있는 할 일{Enter}")
+
+    expect(onAdd).toHaveBeenCalledWith(
+      "마감일 있는 할 일",
+      "medium",
+      "2026-08-01"
+    )
+  })
+
+  it("마감일을 입력하지 않으면 onAdd에 undefined가 전달된다", async () => {
+    const user = userEvent.setup()
+    const onAdd = vi.fn()
+    render(<TodoInput onAdd={onAdd} />)
+
+    const input = screen.getByRole("textbox", { name: "새 할 일" })
+    await user.type(input, "마감일 없는 할 일{Enter}")
+
+    expect(onAdd).toHaveBeenCalledWith("마감일 없는 할 일", "medium", undefined)
   })
 })

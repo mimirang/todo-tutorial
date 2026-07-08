@@ -51,7 +51,7 @@ export function useTodos() {
   }, [])
 
   const addTodo = React.useCallback(
-    (text: string, priority: Priority) => {
+    (text: string, priority: Priority, dueDate?: string) => {
       const trimmed = text.trim()
       if (!trimmed) return
       const newTodo: Todo = {
@@ -59,6 +59,7 @@ export function useTodos() {
         text: trimmed,
         completed: false,
         priority,
+        dueDate,
       }
       persist([newTodo, ...parseTodos(getSnapshot())])
     },
