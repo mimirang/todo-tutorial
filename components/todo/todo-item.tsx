@@ -8,6 +8,7 @@ import type { Category, Priority, Todo } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
+import { TextAnimate } from "@/components/ui/text-animate"
 
 const PRIORITY_LABEL: Record<Priority, string> = {
   high: "높음",
@@ -102,12 +103,23 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
       ) : (
         <span
           onDoubleClick={startEditing}
-          className={cn(
-            "flex-1 cursor-text truncate text-sm",
-            todo.completed && "text-muted-foreground line-through"
-          )}
+          className="flex-1 cursor-text truncate text-sm"
         >
-          {todo.text}
+          <TextAnimate
+            key={todo.text}
+            as="span"
+            by="text"
+            animation="blurIn"
+            duration={0.25}
+            startOnView={false}
+            accessible={false}
+            className="whitespace-nowrap"
+            segmentClassName={cn(
+              todo.completed && "text-muted-foreground line-through"
+            )}
+          >
+            {todo.text}
+          </TextAnimate>
         </span>
       )}
 
