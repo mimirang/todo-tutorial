@@ -8,12 +8,21 @@ function getInput() {
   return screen.getByRole("textbox", { name: "새 할 일" })
 }
 
+function filterGroup() {
+  return screen.getByRole("group", { name: "필터" })
+}
+
+function categoryGroup() {
+  return screen.getByRole("group", { name: "카테고리" })
+}
+
 function seedTodos(
   items: {
     text: string
     completed: boolean
     createdAt?: number
     dueDate?: string
+    category?: string
   }[]
 ) {
   window.localStorage.setItem(
@@ -23,6 +32,7 @@ function seedTodos(
         id: `seed-${i}`,
         priority: "medium",
         createdAt: i,
+        category: "personal",
         ...item,
       }))
     )
@@ -135,7 +145,9 @@ describe("Todo 필터링", () => {
     ])
     render(<TodoApp />)
 
-    expect(screen.getByRole("button", { name: "전체" })).toBeInTheDocument()
+    expect(
+      within(filterGroup()).getByRole("button", { name: "전체" })
+    ).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "진행중" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "완료" })).toBeInTheDocument()
     expect(screen.getAllByRole("listitem")).toHaveLength(5)
@@ -216,7 +228,9 @@ describe("Todo 필터링", () => {
     const user = userEvent.setup()
     render(<TodoApp />)
 
-    const allButton = screen.getByRole("button", { name: "전체" })
+    const allButton = within(filterGroup()).getByRole("button", {
+      name: "전체",
+    })
     const activeButton = screen.getByRole("button", { name: "진행중" })
     const completedButton = screen.getByRole("button", { name: "완료" })
 
@@ -414,5 +428,71 @@ describe("Todo 카테고리 태그", () => {
     const item = screen.getByText("휴식").closest("li")
     expect(item).not.toBeNull()
     expect(within(item as HTMLElement).getByText("개인")).toBeInTheDocument()
+  })
+})
+
+describe("Todo 카테고리 필터", () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+  })
+
+  it("카테고리 필터 버튼(전체/업무/개인/쇼핑)이 보인다", () => {
+    render(<TodoApp />)
+
+    const group = categoryGroup()
+    expect(
+      within(group).getByRole("button", { name: "전체" })
+    ).toBeInTheDocument()
+    expect(
+      within(group).getByRole("button", { name: "업무" })
+    ).toBeInTheDocument()
+    expect(
+      within(group).getByRole("button", { name: "개인" })
+    ).toBeInTheDocument()
+    expect(
+      within(group).getByRole("button", { name: "쇼핑" })
+    ).toBeInTheDocument()
+  })
+
+  it("'업무' 필터 선택 시 업무 태그 항목만 표시된다", async () => {
+    const user = userEvent.setup()
+    seedTodos([
+      { text: "보고서", completed: false, category: "work" },
+      { text: "장보기", completed: false, category: "shopping" },
+      { text: "회의준비", completed: false, category: "work" },
+      { text: "운동", completed: false, category: "personal" },
+    ])
+    render(<TodoApp />)
+
+    await user.click(
+      within(categoryGroup()).getByRole("button", { name: "업무" })
+    )
+
+    expect(screen.getAllByRole("listitem")).toHaveLength(2)
+    expect(screen.getByText("보고서")).toBeInTheDocument()
+    expect(screen.getByText("회의준비")).toBeInTheDocument()
+    expect(screen.queryByText("장보기")).not.toBeInTheDocument()
+    expect(screen.queryByText("운동")).not.toBeInTheDocument()
+  })
+
+  it("'전체' 선택 시 카테고리 필터가 해제되어 전체 목록이 표시된다", async () => {
+    const user = userEvent.setup()
+    seedTodos([
+      { text: "보고서", completed: false, category: "work" },
+      { text: "장보기", completed: false, category: "shopping" },
+    ])
+    render(<TodoApp />)
+
+    await user.click(
+      within(categoryGroup()).getByRole("button", { name: "업무" })
+    )
+    expect(screen.queryByText("장보기")).not.toBeInTheDocument()
+
+    await user.click(
+      within(categoryGroup()).getByRole("button", { name: "전체" })
+    )
+
+    expect(screen.getByText("보고서")).toBeInTheDocument()
+    expect(screen.getByText("장보기")).toBeInTheDocument()
   })
 })

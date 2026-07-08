@@ -1,4 +1,4 @@
-import type { FilterStatus, Todo } from "@/lib/types"
+import type { CategoryFilter, FilterStatus, Todo } from "@/lib/types"
 
 export function filterTodos(todos: Todo[], status: FilterStatus): Todo[] {
   if (status === "active") {
@@ -8,4 +8,12 @@ export function filterTodos(todos: Todo[], status: FilterStatus): Todo[] {
     return todos.filter((todo) => todo.completed)
   }
   return todos
+}
+
+export function filterByCategory(
+  todos: Todo[],
+  category: CategoryFilter
+): Todo[] {
+  if (category === "all") return todos
+  return todos.filter((todo) => todo.category === category)
 }

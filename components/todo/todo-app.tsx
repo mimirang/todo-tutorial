@@ -2,13 +2,14 @@
 
 import * as React from "react"
 
-import type { FilterStatus, SortBy } from "@/lib/types"
-import { filterTodos } from "@/lib/todo-filters"
+import type { CategoryFilter, FilterStatus, SortBy } from "@/lib/types"
+import { filterByCategory, filterTodos } from "@/lib/todo-filters"
 import { searchTodos } from "@/lib/todo-search"
 import { sortTodos } from "@/lib/todo-sort"
 import { useTodos } from "@/hooks/use-todos"
 import { TodoInput } from "@/components/todo/todo-input"
 import { TodoFilter } from "@/components/todo/todo-filter"
+import { TodoCategoryFilter } from "@/components/todo/todo-category-filter"
 import { TodoSearch } from "@/components/todo/todo-search"
 import { TodoSort } from "@/components/todo/todo-sort"
 import { TodoList } from "@/components/todo/todo-list"
@@ -16,13 +17,16 @@ import { TodoList } from "@/components/todo/todo-list"
 export function TodoApp() {
   const { todos, addTodo, toggleTodo, deleteTodo, editTodo } = useTodos()
   const [filter, setFilter] = React.useState<FilterStatus>("all")
+  const [categoryFilter, setCategoryFilter] =
+    React.useState<CategoryFilter>("all")
   const [sortBy, setSortBy] = React.useState<SortBy>("created")
   const [query, setQuery] = React.useState("")
   const visibleTodos = React.useMemo(() => {
     const byStatus = filterTodos(todos, filter)
-    const searched = searchTodos(byStatus, query)
+    const byCategory = filterByCategory(byStatus, categoryFilter)
+    const searched = searchTodos(byCategory, query)
     return sortTodos(searched, sortBy)
-  }, [todos, filter, query, sortBy])
+  }, [todos, filter, categoryFilter, query, sortBy])
 
   return (
     <div className="flex flex-col gap-4">
@@ -32,6 +36,7 @@ export function TodoApp() {
         <TodoFilter value={filter} onChange={setFilter} />
         <TodoSort value={sortBy} onChange={setSortBy} />
       </div>
+      <TodoCategoryFilter value={categoryFilter} onChange={setCategoryFilter} />
       <TodoList
         todos={visibleTodos}
         onToggle={toggleTodo}
