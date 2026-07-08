@@ -11,4 +11,4 @@ export type Todo = {
 
 export type FilterStatus = "all" | "active" | "completed"
 
-export type SortBy = "created" | "name"
+export type SortBy = "created" | "name" | "dueDate"

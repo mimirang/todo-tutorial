@@ -25,4 +25,18 @@ describe("sortTodos", () => {
     sortTodos(todos, "name")
     expect(todos).toEqual(original)
   })
+
+  it("'dueDate'면 마감일 가까운 순으로 정렬하고, 없는 항목은 맨 뒤에 둔다", () => {
+    const todosWithDue: Todo[] = [
+      { id: "1", text: "A", completed: false, priority: "medium", createdAt: 1, dueDate: "2026-08-10" },
+      { id: "2", text: "B", completed: false, priority: "medium", createdAt: 2 },
+      { id: "3", text: "C", completed: false, priority: "medium", createdAt: 3, dueDate: "2026-08-01" },
+      { id: "4", text: "D", completed: false, priority: "medium", createdAt: 4 },
+      { id: "5", text: "E", completed: false, priority: "medium", createdAt: 5, dueDate: "2026-08-05" },
+    ]
+
+    const result = sortTodos(todosWithDue, "dueDate")
+
+    expect(result.map((t) => t.id)).toEqual(["3", "5", "1", "2", "4"])
+  })
 })

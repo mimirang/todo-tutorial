@@ -9,7 +9,12 @@ function getInput() {
 }
 
 function seedTodos(
-  items: { text: string; completed: boolean; createdAt?: number }[]
+  items: {
+    text: string
+    completed: boolean
+    createdAt?: number
+    dueDate?: string
+  }[]
 ) {
   window.localStorage.setItem(
     "todos",
@@ -311,5 +316,33 @@ describe("Todo 정렬", () => {
       expect.stringContaining("두번째"),
       expect.stringContaining("첫번째"),
     ])
+  })
+})
+
+describe("Todo 마감일순 정렬", () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+  })
+
+  it("'마감일순' 선택 시 마감일이 가까운 항목부터 표시되고 없는 항목은 맨 뒤에 온다", async () => {
+    const user = userEvent.setup()
+    seedTodos([
+      { text: "마감없음1", completed: false, createdAt: 1 },
+      { text: "마감8월10일", completed: false, createdAt: 2, dueDate: "2026-08-10" },
+      { text: "마감없음2", completed: false, createdAt: 3 },
+      { text: "마감8월1일", completed: false, createdAt: 4, dueDate: "2026-08-01" },
+      { text: "마감8월5일", completed: false, createdAt: 5, dueDate: "2026-08-05" },
+    ])
+    render(<TodoApp />)
+
+    await user.click(screen.getByRole("combobox", { name: "정렬" }))
+    await user.click(await screen.findByRole("option", { name: "마감일순" }))
+
+    const texts = screen.getAllByRole("listitem").map((item) => item.textContent)
+    expect(texts[0]).toEqual(expect.stringContaining("마감8월1일"))
+    expect(texts[1]).toEqual(expect.stringContaining("마감8월5일"))
+    expect(texts[2]).toEqual(expect.stringContaining("마감8월10일"))
+    expect(texts[3]).toEqual(expect.stringContaining("마감없음"))
+    expect(texts[4]).toEqual(expect.stringContaining("마감없음"))
   })
 })
