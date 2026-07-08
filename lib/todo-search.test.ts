@@ -4,9 +4,9 @@ import { searchTodos } from "@/lib/todo-search"
 import type { Todo } from "@/lib/types"
 
 const todos: Todo[] = [
-  { id: "1", text: "회의 준비", completed: false, priority: "medium", createdAt: 1 },
-  { id: "2", text: "장보기", completed: false, priority: "medium", createdAt: 2 },
-  { id: "3", text: "팀 회의록 작성", completed: false, priority: "medium", createdAt: 3 },
+  { id: "1", text: "회의 준비", completed: false, priority: "medium", createdAt: 1, category: "work" },
+  { id: "2", text: "장보기", completed: false, priority: "medium", createdAt: 2, category: "shopping" },
+  { id: "3", text: "팀 회의록 작성", completed: false, priority: "medium", createdAt: 3, category: "work" },
 ]
 
 describe("searchTodos", () => {
@@ -27,6 +27,7 @@ describe("searchTodos", () => {
         completed: false,
         priority: "medium",
         createdAt: 1,
+        category: "work",
       },
     ]
     expect(searchTodos(englishTodos, "meeting")).toEqual(englishTodos)

@@ -4,9 +4,9 @@ import { sortTodos } from "@/lib/todo-sort"
 import type { Todo } from "@/lib/types"
 
 const todos: Todo[] = [
-  { id: "1", text: "다람쥐", completed: false, priority: "medium", createdAt: 100 },
-  { id: "2", text: "가나다", completed: false, priority: "medium", createdAt: 300 },
-  { id: "3", text: "나비", completed: false, priority: "medium", createdAt: 200 },
+  { id: "1", text: "다람쥐", completed: false, priority: "medium", createdAt: 100, category: "personal" },
+  { id: "2", text: "가나다", completed: false, priority: "medium", createdAt: 300, category: "personal" },
+  { id: "3", text: "나비", completed: false, priority: "medium", createdAt: 200, category: "personal" },
 ]
 
 describe("sortTodos", () => {
@@ -28,11 +28,11 @@ describe("sortTodos", () => {
 
   it("'dueDate'면 마감일 가까운 순으로 정렬하고, 없는 항목은 맨 뒤에 둔다", () => {
     const todosWithDue: Todo[] = [
-      { id: "1", text: "A", completed: false, priority: "medium", createdAt: 1, dueDate: "2026-08-10" },
-      { id: "2", text: "B", completed: false, priority: "medium", createdAt: 2 },
-      { id: "3", text: "C", completed: false, priority: "medium", createdAt: 3, dueDate: "2026-08-01" },
-      { id: "4", text: "D", completed: false, priority: "medium", createdAt: 4 },
-      { id: "5", text: "E", completed: false, priority: "medium", createdAt: 5, dueDate: "2026-08-05" },
+      { id: "1", text: "A", completed: false, priority: "medium", createdAt: 1, dueDate: "2026-08-10", category: "personal" },
+      { id: "2", text: "B", completed: false, priority: "medium", createdAt: 2, category: "personal" },
+      { id: "3", text: "C", completed: false, priority: "medium", createdAt: 3, dueDate: "2026-08-01", category: "personal" },
+      { id: "4", text: "D", completed: false, priority: "medium", createdAt: 4, category: "personal" },
+      { id: "5", text: "E", completed: false, priority: "medium", createdAt: 5, dueDate: "2026-08-05", category: "personal" },
     ]
 
     const result = sortTodos(todosWithDue, "dueDate")
