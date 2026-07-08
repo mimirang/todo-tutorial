@@ -346,3 +346,43 @@ describe("Todo 마감일순 정렬", () => {
     expect(texts[4]).toEqual(expect.stringContaining("마감없음"))
   })
 })
+
+describe("Todo 검색", () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+  })
+
+  it("'회의' 검색 시 '회의'를 포함한 항목만 표시된다", async () => {
+    const user = userEvent.setup()
+    seedTodos([
+      { text: "회의 준비", completed: false },
+      { text: "장보기", completed: false },
+      { text: "팀 회의록 작성", completed: false },
+    ])
+    render(<TodoApp />)
+
+    await user.type(screen.getByRole("textbox", { name: "검색" }), "회의")
+
+    expect(screen.getByText("회의 준비")).toBeInTheDocument()
+    expect(screen.getByText("팀 회의록 작성")).toBeInTheDocument()
+    expect(screen.queryByText("장보기")).not.toBeInTheDocument()
+  })
+
+  it("검색어를 지우면 전체 목록이 복원된다", async () => {
+    const user = userEvent.setup()
+    seedTodos([
+      { text: "회의 준비", completed: false },
+      { text: "장보기", completed: false },
+    ])
+    render(<TodoApp />)
+
+    const searchInput = screen.getByRole("textbox", { name: "검색" })
+    await user.type(searchInput, "회의")
+    expect(screen.queryByText("장보기")).not.toBeInTheDocument()
+
+    await user.clear(searchInput)
+
+    expect(screen.getByText("회의 준비")).toBeInTheDocument()
+    expect(screen.getByText("장보기")).toBeInTheDocument()
+  })
+})
