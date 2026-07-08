@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import type { Priority } from "@/lib/types"
+import type { Category, Priority } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -19,18 +19,30 @@ const PRIORITY_OPTIONS: { value: Priority; label: string }[] = [
   { value: "low", label: "낮음" },
 ]
 
+const CATEGORY_OPTIONS: { value: Category; label: string }[] = [
+  { value: "work", label: "업무" },
+  { value: "personal", label: "개인" },
+  { value: "shopping", label: "쇼핑" },
+]
+
 type TodoInputProps = {
-  onAdd: (text: string, priority: Priority, dueDate?: string) => void
+  onAdd: (
+    text: string,
+    priority: Priority,
+    dueDate?: string,
+    category?: Category
+  ) => void
 }
 
 export function TodoInput({ onAdd }: TodoInputProps) {
   const [text, setText] = React.useState("")
   const [priority, setPriority] = React.useState<Priority>("medium")
   const [dueDate, setDueDate] = React.useState("")
+  const [category, setCategory] = React.useState<Category>("personal")
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    onAdd(text, priority, dueDate || undefined)
+    onAdd(text, priority, dueDate || undefined, category)
     setText("")
   }
 
@@ -59,6 +71,21 @@ export function TodoInput({ onAdd }: TodoInputProps) {
         </SelectTrigger>
         <SelectContent>
           {PRIORITY_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select
+        value={category}
+        onValueChange={(value) => setCategory(value as Category)}
+      >
+        <SelectTrigger aria-label="카테고리">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {CATEGORY_OPTIONS.map((option) => (
             <SelectItem key={option.value} value={option.value}>
               {option.label}
             </SelectItem>

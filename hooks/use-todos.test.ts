@@ -86,3 +86,48 @@ describe("useTodos - 마감일", () => {
     expect(result.current.todos[0].dueDate).toBeUndefined()
   })
 })
+
+describe("useTodos - 카테고리", () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+  })
+
+  it("addTodo에 전달한 카테고리가 그대로 저장된다", () => {
+    const { result } = renderHook(() => useTodos())
+
+    act(() => {
+      result.current.addTodo("보고서 작성", "medium", undefined, "work")
+    })
+
+    expect(result.current.todos[0].category).toBe("work")
+  })
+
+  it("카테고리를 지정하지 않으면 기본값 '개인'으로 저장된다", () => {
+    const { result } = renderHook(() => useTodos())
+
+    act(() => {
+      result.current.addTodo("휴식", "medium")
+    })
+
+    expect(result.current.todos[0].category).toBe("personal")
+  })
+
+  it("카테고리 필드가 없는 기존 저장 데이터는 '개인'으로 기본 처리된다", () => {
+    window.localStorage.setItem(
+      "todos",
+      JSON.stringify([
+        {
+          id: "legacy-1",
+          text: "예전 할 일",
+          completed: false,
+          priority: "medium",
+          createdAt: 0,
+        },
+      ])
+    )
+
+    const { result } = renderHook(() => useTodos())
+
+    expect(result.current.todos[0].category).toBe("personal")
+  })
+})

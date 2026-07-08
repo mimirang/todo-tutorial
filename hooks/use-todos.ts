@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import type { Priority, Todo } from "@/lib/types"
+import type { Category, Priority, Todo } from "@/lib/types"
 
 const STORAGE_KEY = "todos"
 
@@ -24,11 +24,12 @@ function parseTodos(raw: string | null): Todo[] {
   try {
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
-    // 우선순위·생성일 도입 이전에 저장된 항목을 위한 기본값 보정
+    // 우선순위·생성일·카테고리 도입 이전에 저장된 항목을 위한 기본값 보정
     return (parsed as Todo[]).map((todo) => ({
       ...todo,
       priority: todo.priority ?? "medium",
       createdAt: typeof todo.createdAt === "number" ? todo.createdAt : 0,
+      category: todo.category ?? "personal",
     }))
   } catch {
     return []
@@ -52,7 +53,12 @@ export function useTodos() {
   }, [])
 
   const addTodo = React.useCallback(
-    (text: string, priority: Priority, dueDate?: string) => {
+    (
+      text: string,
+      priority: Priority,
+      dueDate?: string,
+      category: Category = "personal"
+    ) => {
       const trimmed = text.trim()
       if (!trimmed) return
       const newTodo: Todo = {
@@ -62,6 +68,7 @@ export function useTodos() {
         priority,
         dueDate,
         createdAt: Date.now(),
+        category,
       }
       persist([newTodo, ...parseTodos(getSnapshot())])
     },

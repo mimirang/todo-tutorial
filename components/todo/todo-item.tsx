@@ -4,7 +4,7 @@ import * as React from "react"
 import { Trash2 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import type { Priority, Todo } from "@/lib/types"
+import type { Category, Priority, Todo } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -19,6 +19,18 @@ const PRIORITY_BADGE_CLASS: Record<Priority, string> = {
   high: "bg-destructive/15 text-destructive",
   medium: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
   low: "bg-muted text-muted-foreground",
+}
+
+const CATEGORY_LABEL: Record<Category, string> = {
+  work: "업무",
+  personal: "개인",
+  shopping: "쇼핑",
+}
+
+const CATEGORY_BADGE_CLASS: Record<Category, string> = {
+  work: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
+  personal: "bg-violet-500/15 text-violet-600 dark:text-violet-400",
+  shopping: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
 }
 
 type TodoItemProps = {
@@ -64,6 +76,15 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
         )}
       >
         {PRIORITY_LABEL[todo.priority]}
+      </span>
+
+      <span
+        className={cn(
+          "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium",
+          CATEGORY_BADGE_CLASS[todo.category]
+        )}
+      >
+        {CATEGORY_LABEL[todo.category]}
       </span>
 
       {isEditing ? (

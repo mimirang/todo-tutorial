@@ -13,7 +13,12 @@ describe("TodoInput", () => {
     const input = screen.getByRole("textbox", { name: "새 할 일" })
     await user.type(input, "새로운 할 일{Enter}")
 
-    expect(onAdd).toHaveBeenCalledWith("새로운 할 일", "medium", undefined)
+    expect(onAdd).toHaveBeenCalledWith(
+      "새로운 할 일",
+      "medium",
+      undefined,
+      "personal"
+    )
     expect(input).toHaveValue("")
   })
 
@@ -25,7 +30,7 @@ describe("TodoInput", () => {
     const input = screen.getByRole("textbox", { name: "새 할 일" })
     await user.type(input, "{Enter}")
 
-    expect(onAdd).toHaveBeenCalledWith("", "medium", undefined)
+    expect(onAdd).toHaveBeenCalledWith("", "medium", undefined, "personal")
   })
 
   it("우선순위를 '높음'으로 선택하면 해당 우선순위로 onAdd가 호출된다", async () => {
@@ -39,7 +44,12 @@ describe("TodoInput", () => {
     const input = screen.getByRole("textbox", { name: "새 할 일" })
     await user.type(input, "중요한 할 일{Enter}")
 
-    expect(onAdd).toHaveBeenCalledWith("중요한 할 일", "high", undefined)
+    expect(onAdd).toHaveBeenCalledWith(
+      "중요한 할 일",
+      "high",
+      undefined,
+      "personal"
+    )
   })
 
   it("우선순위를 '낮음'으로 선택하면 해당 우선순위로 onAdd가 호출된다", async () => {
@@ -53,7 +63,12 @@ describe("TodoInput", () => {
     const input = screen.getByRole("textbox", { name: "새 할 일" })
     await user.type(input, "여유로운 할 일{Enter}")
 
-    expect(onAdd).toHaveBeenCalledWith("여유로운 할 일", "low", undefined)
+    expect(onAdd).toHaveBeenCalledWith(
+      "여유로운 할 일",
+      "low",
+      undefined,
+      "personal"
+    )
   })
 
   it("마감일을 입력하면 onAdd에 마감일이 함께 전달된다", async () => {
@@ -70,7 +85,8 @@ describe("TodoInput", () => {
     expect(onAdd).toHaveBeenCalledWith(
       "마감일 있는 할 일",
       "medium",
-      "2026-08-01"
+      "2026-08-01",
+      "personal"
     )
   })
 
@@ -82,6 +98,41 @@ describe("TodoInput", () => {
     const input = screen.getByRole("textbox", { name: "새 할 일" })
     await user.type(input, "마감일 없는 할 일{Enter}")
 
-    expect(onAdd).toHaveBeenCalledWith("마감일 없는 할 일", "medium", undefined)
+    expect(onAdd).toHaveBeenCalledWith(
+      "마감일 없는 할 일",
+      "medium",
+      undefined,
+      "personal"
+    )
+  })
+
+  it("카테고리를 '업무'로 선택하면 해당 카테고리로 onAdd가 호출된다", async () => {
+    const user = userEvent.setup()
+    const onAdd = vi.fn()
+    render(<TodoInput onAdd={onAdd} />)
+
+    await user.click(screen.getByRole("combobox", { name: "카테고리" }))
+    await user.click(await screen.findByRole("option", { name: "업무" }))
+
+    const input = screen.getByRole("textbox", { name: "새 할 일" })
+    await user.type(input, "보고서 작성{Enter}")
+
+    expect(onAdd).toHaveBeenCalledWith(
+      "보고서 작성",
+      "medium",
+      undefined,
+      "work"
+    )
+  })
+
+  it("카테고리를 지정하지 않으면 기본값 '개인'으로 onAdd가 호출된다", async () => {
+    const user = userEvent.setup()
+    const onAdd = vi.fn()
+    render(<TodoInput onAdd={onAdd} />)
+
+    const input = screen.getByRole("textbox", { name: "새 할 일" })
+    await user.type(input, "휴식{Enter}")
+
+    expect(onAdd).toHaveBeenCalledWith("휴식", "medium", undefined, "personal")
   })
 })

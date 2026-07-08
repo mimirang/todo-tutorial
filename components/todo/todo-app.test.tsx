@@ -386,3 +386,33 @@ describe("Todo 검색", () => {
     expect(screen.getByText("장보기")).toBeInTheDocument()
   })
 })
+
+describe("Todo 카테고리 태그", () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+  })
+
+  it("'업무' 태그를 지정해 추가하면 목록에 '업무'로 표시된다", async () => {
+    const user = userEvent.setup()
+    render(<TodoApp />)
+
+    await user.click(screen.getByRole("combobox", { name: "카테고리" }))
+    await user.click(await screen.findByRole("option", { name: "업무" }))
+    await user.type(getInput(), "보고서 작성{Enter}")
+
+    const item = screen.getByText("보고서 작성").closest("li")
+    expect(item).not.toBeNull()
+    expect(within(item as HTMLElement).getByText("업무")).toBeInTheDocument()
+  })
+
+  it("카테고리를 지정하지 않으면 기본값 '개인'으로 표시된다", async () => {
+    const user = userEvent.setup()
+    render(<TodoApp />)
+
+    await user.type(getInput(), "휴식{Enter}")
+
+    const item = screen.getByText("휴식").closest("li")
+    expect(item).not.toBeNull()
+    expect(within(item as HTMLElement).getByText("개인")).toBeInTheDocument()
+  })
+})
