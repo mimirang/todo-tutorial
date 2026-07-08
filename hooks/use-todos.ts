@@ -24,10 +24,11 @@ function parseTodos(raw: string | null): Todo[] {
   try {
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
-    // 우선순위 도입 이전에 저장된 항목을 위한 기본값 보정
+    // 우선순위·생성일 도입 이전에 저장된 항목을 위한 기본값 보정
     return (parsed as Todo[]).map((todo) => ({
       ...todo,
       priority: todo.priority ?? "medium",
+      createdAt: typeof todo.createdAt === "number" ? todo.createdAt : 0,
     }))
   } catch {
     return []
@@ -60,6 +61,7 @@ export function useTodos() {
         completed: false,
         priority,
         dueDate,
+        createdAt: Date.now(),
       }
       persist([newTodo, ...parseTodos(getSnapshot())])
     },

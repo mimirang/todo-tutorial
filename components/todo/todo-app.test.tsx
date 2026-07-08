@@ -8,13 +8,16 @@ function getInput() {
   return screen.getByRole("textbox", { name: "새 할 일" })
 }
 
-function seedTodos(items: { text: string; completed: boolean }[]) {
+function seedTodos(
+  items: { text: string; completed: boolean; createdAt?: number }[]
+) {
   window.localStorage.setItem(
     "todos",
     JSON.stringify(
       items.map((item, i) => ({
         id: `seed-${i}`,
         priority: "medium",
+        createdAt: i,
         ...item,
       }))
     )
@@ -254,5 +257,59 @@ describe("Todo 마감일", () => {
     const item = screen.getByText("마감일 있는 할 일").closest("li")
     expect(item).not.toBeNull()
     expect(within(item as HTMLElement).getByText("2026-08-01")).toBeInTheDocument()
+  })
+})
+
+describe("Todo 정렬", () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+  })
+
+  it("5개 항목에서 '이름순' 선택 시 가나다순으로 정렬된다", async () => {
+    const user = userEvent.setup()
+    seedTodos([
+      { text: "다람쥐", completed: false, createdAt: 1 },
+      { text: "가나다", completed: false, createdAt: 2 },
+      { text: "마늘", completed: false, createdAt: 3 },
+      { text: "나비", completed: false, createdAt: 4 },
+      { text: "바나나", completed: false, createdAt: 5 },
+    ])
+    render(<TodoApp />)
+
+    await user.click(screen.getByRole("combobox", { name: "정렬" }))
+    await user.click(await screen.findByRole("option", { name: "이름순" }))
+
+    const items = screen.getAllByRole("listitem")
+    expect(items.map((item) => item.textContent)).toEqual([
+      expect.stringContaining("가나다"),
+      expect.stringContaining("나비"),
+      expect.stringContaining("다람쥐"),
+      expect.stringContaining("마늘"),
+      expect.stringContaining("바나나"),
+    ])
+  })
+
+  it("5개 항목에서 '생성일순' 선택 시 최신 생성 항목부터 표시된다", async () => {
+    const user = userEvent.setup()
+    seedTodos([
+      { text: "첫번째", completed: false, createdAt: 1 },
+      { text: "두번째", completed: false, createdAt: 2 },
+      { text: "세번째", completed: false, createdAt: 3 },
+      { text: "네번째", completed: false, createdAt: 4 },
+      { text: "다섯번째", completed: false, createdAt: 5 },
+    ])
+    render(<TodoApp />)
+
+    await user.click(screen.getByRole("combobox", { name: "정렬" }))
+    await user.click(await screen.findByRole("option", { name: "생성일순" }))
+
+    const items = screen.getAllByRole("listitem")
+    expect(items.map((item) => item.textContent)).toEqual([
+      expect.stringContaining("다섯번째"),
+      expect.stringContaining("네번째"),
+      expect.stringContaining("세번째"),
+      expect.stringContaining("두번째"),
+      expect.stringContaining("첫번째"),
+    ])
   })
 })

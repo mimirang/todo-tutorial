@@ -6,6 +6,9 @@ export type Todo = {
   completed: boolean
   priority: Priority
   dueDate?: string
+  createdAt: number
 }
 
 export type FilterStatus = "all" | "active" | "completed"
+
+export type SortBy = "created" | "name"
