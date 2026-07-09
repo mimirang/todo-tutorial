@@ -1,7 +1,7 @@
 import { TodoApp } from "@/components/todo/todo-app"
 
 export default function Page() {
-  const title = "✨ 오늘도 할 일, 차근차근"
+  const title = "✨ 오늘도 애썼어요, 하나씩 천천히"
 
   return (
     <div className="flex min-h-svh justify-center p-6">
